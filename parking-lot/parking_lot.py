@@ -4,17 +4,20 @@ from vehicle_size import VehicleSize
 from vehicle_type import VehicleType
 from ticket import Ticket
 from typing import Optional
+from parking_strategy import FirstAvailableParkingStrategy, ParkingStrategy
 
 class ParkingLot:
     floor_size: int
     slot_size: int
     floors: list[Floor]
+    parking_strategy: ParkingStrategy
 
 
-    def __init__(self, floor_size, small_size, medium_size, large_size) -> None:
+    def __init__(self, floor_size, small_size, medium_size, large_size, parking_strategy=FirstAvailableParkingStrategy()) -> None:
         self.floor_size = floor_size
         self.slot_size = small_size + medium_size + large_size
         self.floors = []
+        self.parking_strategy=parking_strategy
 
         for i in range(floor_size):
             slots = []
@@ -30,12 +33,13 @@ class ParkingLot:
     
     def enter(self, vehicle_type: VehicleType):
         print("Entering vehicle type", vehicle_type)
-        for floor in self.floors:
-            ticket = floor.park_if_available(vehicle_type)
-            if not ticket:
-                print(f'Floor {floor.floor_id} full next')
-                continue
-            return ticket
+        return self.parking_strategy.get_parking_ticket(self.floors, vehicle_type)
+        # for floor in self.floors:
+        #     ticket = floor.park_if_available(vehicle_type)
+        #     if not ticket:
+        #         print(f'Floor {floor.floor_id} full next')
+        #         continue
+        #     return ticket
     
         print('All floors full')
 

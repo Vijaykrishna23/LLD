@@ -19,19 +19,11 @@ class Floor:
 
     
     def park_if_available(self, vehicle_type: VehicleType) -> Optional[Ticket]:
-
-        if not self.available_slots:
-            return None  
-        
-        vehicle_size = VEHICLE_TYPE_SIZE_MAPPING[vehicle_type]
-        
-        for index, slot in enumerate(self.slots):
-            if vehicle_size == slot.vehicle_size and slot.available:
-                slot.available = False
-                self.available_slots -= 1
-                return Ticket(floor_id=self.floor_id, slot_id=index)
-    
-        return None
+        slot_index = self.find_available_spot(vehicle_type)
+        if slot_index == None:
+            return None
+        return Ticket(floor_id=self.floor_id, slot_id=slot_index)
+   
 
     def unpark(self, ticket: Ticket) -> Optional[int]:
 
@@ -59,3 +51,13 @@ class Floor:
         return fee
     
 
+    def find_available_spot(self, vehicle_type: VehicleType) -> Optional[int]:
+        if not self.available_slots:
+            return None
+
+        vehicle_size = VEHICLE_TYPE_SIZE_MAPPING[vehicle_type]
+        for index, slot in enumerate(self.slots):
+            if slot.available and slot.vehicle_size == vehicle_size:
+                self.available_slots -= 1
+                return index
+        return None
